@@ -3,6 +3,12 @@
 
 ## Unreleased
 
+## [0.6.2] - 2026-12-01
+
+### Added
+
+- Recognized the Czech retail DVD `cmr4.exe` (`9da6d7dc…`, verified identical at widescreen camera site `0x077826`; [#3](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/3)).
+
 ## [0.6.1] - 2026-11-21
 
 ### Changed

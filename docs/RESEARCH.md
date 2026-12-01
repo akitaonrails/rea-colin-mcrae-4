@@ -25,6 +25,7 @@ set applies only to known builds and is verified against its result hash.
 |---|---|---|---|
 | `cmr4.exe` 1.0.0.0 (FileVersion), as installed | 3,756,032 | `7dca9f4cab16bc1a98df8871f3d20aec4cd931a818ea0899db86c83c1f712b41` | applied → `60e0267b…c0b2` |
 | the same with the community fix already applied | 3,756,032 | `60e0267bebb5894aa4e2f2b791ca9e338c9469433c9b9192c5772174c1bcc0b2` | accepted as it is; turned back for other shapes |
+| `cmr4.exe` Czech retail DVD re-release ([#3](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/3)) | 7,290,880 | `9da6d7dc272c9899eb316fdd3d095f8e629a5b2163f29eddc6adee4cfe26e6ac` | verified identical at `0x077826` (`24 c7 44 24 04 00 00 80 3f e8 60 02 0a 00`); applied |
 
 PCGamingWiki says the community fix needs the 1.01 patch, while this
 build's version resource reads 1.0.0.0 (FileVersion and ProductVersion,

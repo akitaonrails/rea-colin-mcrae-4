@@ -17,9 +17,13 @@ pub const V1_0: [u8; 32] =
 /// by hand with the community fix before).
 pub const V1_0_WIDESCREEN: [u8; 32] =
     hex32("60e0267bebb5894aa4e2f2b791ca9e338c9469433c9b9192c5772174c1bcc0b2");
+/// Czech retail DVD re-release (`cmr4.exe`, 7,290,880 bytes; issue #3),
+/// verified byte-identical at `0x07_7826` (`24 c7 44 24 04 00 00 80 3f e8 60 02 0a 00`).
+pub const CZECH_DVD: [u8; 32] =
+    hex32("9da6d7dc272c9899eb316fdd3d095f8e629a5b2163f29eddc6adee4cfe26e6ac");
 
 /// Every known `cmr4.exe`, by its own SHA-256.
-pub static EDITIONS: [Known<&str>; 2] = [
+pub static EDITIONS: [Known<&str>; 3] = [
     Known::new(
         "7dca9f4cab16bc1a98df8871f3d20aec4cd931a818ea0899db86c83c1f712b41",
         "cmr4.exe 1.0.0.0",
@@ -27,6 +31,10 @@ pub static EDITIONS: [Known<&str>; 2] = [
     Known::new(
         "60e0267bebb5894aa4e2f2b791ca9e338c9469433c9b9192c5772174c1bcc0b2",
         "cmr4.exe 1.0.0.0 with the 16:9 fix already applied",
+    ),
+    Known::new(
+        "9da6d7dc272c9899eb316fdd3d095f8e629a5b2163f29eddc6adee4cfe26e6ac",
+        "cmr4.exe (Czech retail DVD)",
     ),
 ];
 
@@ -41,7 +49,7 @@ pub const PATCHED: [u8; 6] = [0x04, 0x00, 0x00, 0x40, 0x3f, 0xe8];
 pub const WIDESCREEN: PatchSet = PatchSet {
     name: "widescreen",
     summary: "The full 16:9 view: the game draws a 4:3 frame that is stretched to fill a 16:9 screen",
-    editions: &[V1_0],
+    editions: &[V1_0, CZECH_DVD],
     sites: &[PatchSite {
         at: At::Offset(0x07_7826),
         original: &ORIGINAL,
@@ -191,9 +199,11 @@ mod tests {
     }
 
     #[test]
-    fn the_table_names_both_known_digests() {
+    fn the_table_names_all_known_digests() {
         assert_eq!(EDITIONS[0].sha256, V1_0);
         assert_eq!(EDITIONS[1].sha256, V1_0_WIDESCREEN);
+        assert_eq!(EDITIONS[2].sha256, CZECH_DVD);
+        assert_eq!(WIDESCREEN.editions, &[V1_0, CZECH_DVD]);
         assert_eq!(WIDESCREEN.results, &[(V1_0, V1_0_WIDESCREEN)]);
         let rows = patch::describe(&WIDESCREEN, None).unwrap();
         assert_eq!(rows[0].offset, 0x07_7826);
