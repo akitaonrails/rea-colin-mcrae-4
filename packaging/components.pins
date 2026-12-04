@@ -11,8 +11,8 @@ xidi https://github.com/samuelgr/Xidi/releases/download/v5.0.0/Xidi-v5.0.0.zip 4
 # (Xidi.32.dll imports all four).
 vcredist https://download.visualstudio.microsoft.com/download/pr/990c720a-46ce-4dc7-87b9-c2eb615d34b9/0C09F2611660441084CE0DF425C51C11E147E6447963C3690F97E0B25C55ED64/VC_redist.x86.exe 0c09f2611660441084ce0df425c51c11e147e6447963c3690f97e0b25c55ed64 mirror https://github.com/akitaonrails/rea-colin-mcrae-4/releases/download/thirdparty/VC_redist.x86.exe
 
-# DXVK 3.1.1 (zlib): x32/d3d11.dll and x32/dxgi.dll.
-dxvk https://github.com/doitsujin/dxvk/releases/download/v3.1.1/dxvk-3.1.1.tar.gz 40565b4a724aadc4433fa4e010b4b23916d9b1f1baeee64e17186db94f54e608
+# DXVK 3.2 (zlib): x32/d3d11.dll and x32/dxgi.dll.
+dxvk https://github.com/doitsujin/dxvk/releases/download/v3.2/dxvk-3.2.tar.gz 17449ed21602377971289eb2984750699825ac1bac3bbfa2426b2bba0f355692
 
 # dgVoodoo2 2.80: only MS/x86/D3D9.dll, in our own "thirdparty" release.
 # The upstream 2.80 archive is gone and dgVoodoo2 has no licence text, so

@@ -3,6 +3,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Updated bundled Wine/Proton DXVK (`x32/d3d11.dll` and `dxgi.dll`) from `v3.1.1` to `v3.2` ([#4](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/4)).
+
 ## [0.6.2] - 2026-12-01
 
 ### Added

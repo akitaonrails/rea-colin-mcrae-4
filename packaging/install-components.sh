@@ -18,8 +18,8 @@ unzip -q "$CACHE/Xidi-v5.0.0.zip" \
   'Xidi-v5.0.0/Win32/dinput8.dll' 'Xidi-v5.0.0/Win32/Xidi.32.dll' \
   'Xidi-v5.0.0/LICENSE' 'Xidi-v5.0.0/README.md' \
   'Xidi-v5.0.0/ThirdParty/*' -d "$TMP/xidi"
-tar -xzf "$CACHE/dxvk-3.1.1.tar.gz" -C "$TMP/dxvk" \
-  dxvk-3.1.1/x32/d3d11.dll dxvk-3.1.1/x32/dxgi.dll
+tar -xzf "$CACHE/dxvk-3.2.tar.gz" -C "$TMP/dxvk" \
+  dxvk-3.2/x32/d3d11.dll dxvk-3.2/x32/dxgi.dll
 
 [ -s "$TMP/dgvoodoo/MS/x86/D3D9.dll" ]
 cp "$TMP/dgvoodoo/MS/x86/D3D9.dll" "$PKG/components/D3D9.dll"
@@ -44,8 +44,8 @@ for dll in msvcp140 msvcp140_atomic_wait concrt140 vcruntime140; do
   cp "$TMP/vcdll/$dll.dll_x86" "$PKG/components/$dll.dll"
 done
 for name in d3d11.dll dxgi.dll; do
-  [ -s "$TMP/dxvk/dxvk-3.1.1/x32/$name" ]
-  cp "$TMP/dxvk/dxvk-3.1.1/x32/$name" "$PKG/components/$name"
+  [ -s "$TMP/dxvk/dxvk-3.2/x32/$name" ]
+  cp "$TMP/dxvk/dxvk-3.2/x32/$name" "$PKG/components/$name"
 done
 cp "$HERE/mirror/README.md" "$PKG/licenses/dgVoodoo2/README.md"
 cp "$TMP/xidi/Xidi-v5.0.0/LICENSE" "$TMP/xidi/Xidi-v5.0.0/README.md" "$PKG/licenses/Xidi/"

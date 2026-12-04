@@ -13,7 +13,7 @@ chmod +x CMR4Launcher-*-x86_64.AppImage
 ```
 
 It includes portable Wine 11.20 (Kron4ek's WoW64 build) and the same pinned
-DXVK 3.1.1 x32 DLLs as the Windows zip, so you don't need to install Wine.
+DXVK 3.2 x32 DLLs as the Windows zip, so you don't need to install Wine.
 It runs `cmr4-play` with that Wine first on `PATH`, sets `CMR4_LAUNCHER` and
 `CMR4_WAIT`, keeps any Wine DLL overrides you already set, and turns off
 Wine's .NET and HTML install prompts, which the game doesn't need.

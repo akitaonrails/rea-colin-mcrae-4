@@ -203,7 +203,7 @@ impl Platform {
 pub fn describe(components: &Path) -> Vec<String> {
     let version = |name: &str| match name {
         "D3D9.dll" => "dgVoodoo2 2.80",
-        "d3d11.dll" | "dxgi.dll" => "DXVK 3.1.1",
+        "d3d11.dll" | "dxgi.dll" => "DXVK 3.2",
         XIDI_DLL | XIDI_MAIN_DLL => "Xidi 5.0.0",
         CLOSE_HOOK_DLL => "rea-launcher-close-hook",
         WHEEL_LAYER_DLL => "rea-launcher-dinput",
