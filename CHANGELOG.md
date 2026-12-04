@@ -3,6 +3,8 @@
 
 ## Unreleased
 
+## [0.6.3] - 2026-12-04
+
 ### Changed
 
 - Updated bundled Wine/Proton DXVK (`x32/d3d11.dll` and `dxgi.dll`) from `v3.1.1` to `v3.2` ([#4](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/4)).
@@ -571,7 +573,8 @@ Rally 04 on Windows 10/11 and on Linux (Wine, Proton, AppImage).
 - Windows zip and AppImage built in CI from pinned component archives, with
   a package inventory check that rejects unlisted files and game assets.
 
-[Unreleased]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.2...v0.6.3
 [0.6.1]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.5.1...v0.5.2
