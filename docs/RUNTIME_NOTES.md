@@ -506,10 +506,12 @@ cover these; none has been run in the game yet.
   unpatched. Check one 16:9 and one 16:10 stage; check that a v0.2.0
   `launcher.cfg` with `widescreen = off` and a 16:9 resolution now plays
   with the widescreen view.
-- **Unknown builds play unpatched.** With an exe the launcher doesn't know
-  (any byte changed outside the fix), check that the window says so with
-  the Report button, the log has the SHA-256, and the game starts with the
-  game's own view and `ScalingMode = stretched_ar`.
+- **Unknown builds.** With an exe the launcher doesn't know (any byte
+  changed outside the fix), check that the window says so with the Report
+  button and the log has the SHA-256. Since issue #5 such a build gets the
+  widescreen fix where its signature occurs exactly once (the log names
+  the offset); with the signature missing or repeated, the game starts with
+  the game's own view and `ScalingMode = stretched_ar`.
 - **The source exe already carrying the fix** (`60e0267b…`, the owner's
   earlier copies): the launcher now rebuilds the runtime exe from the
   identified pristine bytes each launch. Check that 16:9 still plays

@@ -370,7 +370,7 @@ mod app {
         if exe.edition.is_none() {
             log_line(&format!(
                 "warning: {}",
-                edition::unknown_message(&exe.sha256)
+                edition::unknown_message(&exe.sha256, exe.fixable())
             ));
         }
         // Only --game is remembered from the command line, and the picked
@@ -401,7 +401,10 @@ mod app {
                 registry::USER_KEY
             );
             if exe.edition.is_none() {
-                text = format!("{text}\n\n{}", edition::unknown_message(&exe.sha256));
+                text = format!(
+                    "{text}\n\n{}",
+                    edition::unknown_message(&exe.sha256, exe.fixable())
+                );
             }
             log_line("check passed");
             note(&text);

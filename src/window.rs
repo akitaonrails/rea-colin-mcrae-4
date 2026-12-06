@@ -115,9 +115,12 @@ pub enum Check {
     Empty,
     /// A known build: what to say.
     Found(String),
-    /// A build the launcher doesn't know: playable, without the fix. Holds
-    /// its SHA-256.
-    Unknown(String),
+    /// A build the launcher doesn't know: playable, with the widescreen
+    /// fix only when its signature was found (`fixable`).
+    Unknown {
+        sha256: String,
+        fixable: bool,
+    },
     /// The installer the launcher unpacks on the first Play: what to say.
     Installer(String),
     /// An installer the launcher doesn't know, left alone: the SDK's
@@ -133,7 +136,7 @@ impl Check {
     pub fn ready(&self) -> bool {
         matches!(
             self,
-            Check::Found(_) | Check::Unknown(_) | Check::Installer(_)
+            Check::Found(_) | Check::Unknown { .. } | Check::Installer(_)
         )
     }
 }
@@ -188,7 +191,10 @@ pub fn check_game(
                     Check::Found(source::unpacked_note(name))
                 }
                 Some(name) => Check::Found(format!("Found {name}. Ready to play.")),
-                None => Check::Unknown(exe.sha256),
+                None => Check::Unknown {
+                    fixable: exe.fixable(),
+                    sha256: exe.sha256,
+                },
             }
         }
         Err(error) => Check::Problem(format!("Can't read {GAME_EXE}: {error}")),
@@ -443,7 +449,7 @@ impl Window {
         let (note, color) = match &self.check {
             Check::Empty => (option("game").description.to_string(), MUTED),
             Check::Found(name) => (name.clone(), INK),
-            Check::Unknown(_) => (edition::UNKNOWN_SHORT.to_string(), ERROR),
+            Check::Unknown { fixable, .. } => (edition::unknown_short(*fixable).to_string(), ERROR),
             Check::Installer(note) => (note.clone(), INK),
             Check::UnknownInstaller { message, .. } => (
                 format!(
@@ -456,10 +462,10 @@ impl Window {
         };
         ui.horizontal(|ui| {
             let report = match &self.check {
-                Check::Unknown(sha256) => Some((
+                Check::Unknown { sha256, fixable } => Some((
                     "Report this version…",
                     sha256,
-                    edition::unknown_message(sha256),
+                    edition::unknown_message(sha256, *fixable),
                 )),
                 Check::UnknownInstaller { message, sha256 } => {
                     Some(("Report this installer…", sha256, message.clone()))

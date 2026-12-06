@@ -32,7 +32,7 @@ analogue triggers. Click to watch (2⅓ minutes, with sound).*
 | Picking resolution and view by hand. | Choose a look in one click: **Original**, **Widescreen** (the largest 16:9 size that fits your screen), **Steam Deck** or **Custom**. Any 16:9 size gets the widescreen view; other shapes keep the game's own. |
 | The pad works in menus but not in a race: with Wine alone the buttons reached the game but the stick and triggers didn't. | Bundled Xidi presents a classic gamepad. The left stick steers, RT and LT are analogue pedals, and a thumb resting on the stick can't open the throttle. |
 | Every new player had to set up the pad, and choosing it in the game's menu can freeze the game under Wine. | For a profile whose controls were never set up, the launcher selects your pad, analogue pedals and the game's axis tuning, so you can drive straight away. A profile you set up yourself is left alone. |
-| An unknown version of `cmr4.exe` could be patched by guesswork. | The launcher patches only the builds it knows. Any other version still plays, with the game's own view, and the window offers a button to report it. |
+| An unknown version of `cmr4.exe` could be patched by guesswork. | The launcher patches the builds it knows by their SHA-256. In any other version it looks for the fix's whole instruction (12 bytes) and applies the fix only when it occurs exactly once, saying where in `launcher.log`; otherwise the game plays with its own view. Either way the window offers a button to report the version. |
 | You have the game's installer, not an installed game, and setup programs ask questions or hang under Wine. | Point it at the supported installer's folder: the launcher unpacks the game once with the bundled innoextract, without running the installer, and plays from there. |
 | Patches, wrappers and updates could damage your install or overwrite your saves. | The game folder is only read. A private copy holds the patched `cmr4.exe` (which also loads the close hook), the wrappers, settings and saves; later launches update it without touching your saves, settings or DLL mods you added yourself. |
 
@@ -415,7 +415,10 @@ paths before posting it.
 ## Troubleshooting
 
 - **"This cmr4.exe is a version the launcher doesn't know yet":** the game
-  still plays, without the widescreen view. Press **Report this version…**
+  still plays. When the widescreen fix's code was found exactly once in it,
+  the fix is applied there (`launcher.log` names the file offset); if the
+  16:9 view looks wrong, pick a 4:3 resolution and tell us. Otherwise it
+  plays without the widescreen view. Press **Report this version…**
   (or open the [Unknown edition](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/new?template=unknown-edition.yml)
   form) and give the code it shows and where your copy comes from. Don't
   attach `cmr4.exe`.

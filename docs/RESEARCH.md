@@ -38,9 +38,15 @@ this is almost certainly the 1.01 exe, which left the version resource at
 1.0.0.0. The PE header's timestamp and checksum are zero, so they don't
 help. Not proven against an unpatched retail exe (none at hand); the
 widescreen site (`04 00 00 80 3F E8`) occurs exactly once in it, at
-`0x77826`. Any other build is played
-unpatched, with the game's own view, and the player is asked to report its
-SHA-256 (issue form "Unknown edition").
+`0x77826`. Any other build gets the fix only where the 12-byte signature
+`83 EC 24 C7 44 24 04 00 00 80 3F E8` (`sub esp,24h; mov dword [esp+4],
+1.0f; call`, the camera setup function's start at `0x77820`) occurs
+exactly once; it occurs once in 1.0.0.0 and in its widescreen build
+(checked by the ignored real-game test), and the Czech DVD's recorded
+bytes at the same offset are identical. Without exactly one match the
+build is played unpatched, with the game's own view. Either way the player
+is asked to report its SHA-256 (issue form "Unknown edition"; issue #5,
+a German retail DVD 1.01 we have no copy of).
 
 The patch table (from `patch::describe`):
 

@@ -3,6 +3,10 @@
 
 ## Unreleased
 
+### Changed
+
+- A `cmr4.exe` the launcher doesn't know gets the widescreen fix when the fix's 12-byte instruction signature occurs exactly once in it; `launcher.log` names the file offset, and a missing or repeated signature still leaves the build unpatched. Known builds keep the SHA-256 table and offset as the fast path ([#5](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/5)).
+
 ## [0.6.5] - 2026-12-14
 
 ### Changed
