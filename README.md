@@ -253,6 +253,15 @@ deadzone, curve, pedal inversion and force-feedback strength and
 direction, **Calibrate pedals** (press and release each pedal), and
 **Test force feedback**.
 
+**Pedals without a calibration:** when the Wheel tab has none for your
+wheel, the shared calibration the rea arcade hubs and RAD Mobile's wheel
+wizard write (`wheel.ini` in the shared `rea` data folder; on Linux
+`~/.local/share/rea/wheel.ini`) is used. Without either, the pedals are
+found from where they rest once they have held still for 2 seconds:
+keep your feet off them as the game starts (they read released until
+then). A wheel that reports nothing until it moves (a Fanatec CSL DD
+standing still) is handled.
+
 **A profile never set up drives with the wheel at once:** the launcher
 seeds the game's controls for the virtual wheel (steering on X, separate
 analogue pedals, no deadzones, force feedback on, autocentre off), as it

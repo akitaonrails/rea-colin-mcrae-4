@@ -3,6 +3,16 @@
 
 ## Unreleased
 
+### Changed
+
+- Updated `rea-launcher-sdk` to `v0.13.0`. Its wheel layer (`rea_dinput.dll`)
+  now finds pedals that read all zeros until they move (a Fanatec CSL DD
+  standing still) and takes a pedal's rest only once it has held still for
+  2 seconds; without a calibration of your own it uses the shared
+  `wheel.ini` the rea arcade hubs and RAD Mobile's wheel wizard write, also
+  under Wine on Linux (through the Linux helper)
+  ([akitaonrails/rea-launcher-sdk#5](https://github.com/akitaonrails/rea-launcher-sdk/issues/5)).
+
 ## [0.6.3] - 2026-12-04
 
 ### Changed
