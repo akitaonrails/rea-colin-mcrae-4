@@ -15,8 +15,8 @@
 
 xidi samuelgr/Xidi Xidi-
 dxvk doitsujin/dxvk dxvk-
-# innoextract uploads its Linux tarball first, so its prefix is the whole
-# Windows zip name: a new release shows up as "no asset starting with ...",
-# which opens the issue all the same (issue #2: the bare prefix compared
-# the Linux tarball with the pinned zip).
-innoextract dscharrer/innoextract innoextract-1.9-windows.zip
+# innoextract uploads its Linux tarball first, so the pattern names the
+# Windows zip with * for the version (issue #2: the bare prefix compared
+# the Linux tarball with the pinned zip; a version baked in would report
+# "no asset matching" the week a new release ships).
+innoextract dscharrer/innoextract innoextract-*-windows.zip
