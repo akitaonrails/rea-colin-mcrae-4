@@ -3,6 +3,8 @@
 
 ## Unreleased
 
+## [0.6.6] - 2026-12-14
+
 ### Changed
 
 - A `cmr4.exe` the launcher doesn't know (such as the German retail DVD patched to 1.01) now gets the widescreen fix when the fix's 12-byte instruction signature occurs exactly once in it, inside the program's code; `launcher.log` names the SHA-256 and the file offset. A missing or repeated signature, or one outside the code, still leaves the build unpatched with its own view, and the player is still asked to report the version. Known builds keep the SHA-256 table and offset; on them the signature path gives byte-identical output ([#5](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/5)).
@@ -605,7 +607,8 @@ Rally 04 on Windows 10/11 and on Linux (Wine, Proton, AppImage).
 - Windows zip and AppImage built in CI from pinned component archives, with
   a package inventory check that rejects unlisted files and game assets.
 
-[Unreleased]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.5...HEAD
+[Unreleased]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.6...HEAD
+[0.6.6]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.2...v0.6.3
