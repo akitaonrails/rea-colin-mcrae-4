@@ -3,6 +3,8 @@
 
 ## Unreleased
 
+## [0.6.5] - 2026-12-14
+
 ### Changed
 
 - Updated `rea-launcher-sdk` to `v0.15.0`.
@@ -599,7 +601,8 @@ Rally 04 on Windows 10/11 and on Linux (Wine, Proton, AppImage).
 - Windows zip and AppImage built in CI from pinned component archives, with
   a package inventory check that rejects unlisted files and game assets.
 
-[Unreleased]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.4...HEAD
+[Unreleased]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.5...HEAD
+[0.6.5]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.2...v0.6.3
 [0.6.1]: https://github.com/akitaonrails/rea-colin-mcrae-4/compare/v0.6.0...v0.6.1
