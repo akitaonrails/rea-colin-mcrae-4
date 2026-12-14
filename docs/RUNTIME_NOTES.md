@@ -4,6 +4,28 @@ This page distinguishes controlled runtime evidence from coverage that is
 still unknown. Portable tests and package inspection support the implementation
 but are not treated as gameplay evidence.
 
+## 2026-12-14: unknown builds through the widescreen signature (#5)
+
+Release build of branch `fix/widescreen-signature-2` (SDK v0.15.0, DXVK
+3.2.1) packaged by `packaging/build-windows.sh` into `.work/sig-dist`;
+Wine 11.23 and gamescope 3.17.0 in the `gaming` box; `env -i`, a private
+prefix, `HOME` and `XDG_RUNTIME_DIR`, a private PipeWire with one null
+sink, gamescope forced to `--backend headless` by a wrapper on `PATH`
+(`.work/sig-run/`, local). The German 1.01 build of #5 is not on this
+machine; the stand-in is the owner's 1.0.0.0 with its last byte (`.rsrc`
+padding) flipped, SHA-256 `1bd9f638…cdb0`, in a folder of symlinks to the
+read-only install.
+
+| Check | Result |
+|---|---|
+| Real builds, the signature (`the_signature_is_unique_in_the_real_build`, copies of the exe) | **VERIFIED**: 1.0.0.0 (`7dca9f4c…1b41`): the signature once, at `0x77820` in `.text`, no patched form; its widescreen build (`60e0267b…c0b2`): the patched form once at the same place, no original. The search turns one into the other byte for byte |
+| Signature path against the SHA-256 path (`an_altered_real_build_takes_the_signature_path_to_the_same_bytes`) | **VERIFIED**: the altered 1.0.0.0 gets the SHA-256 path's bytes, 16:9 and 4:3, but for the altered byte |
+| `cmr4-play --play --resolution 1920x1080` with the altered build | **VERIFIED**: `launcher.log`: "unknown build; widescreen fix applied (unknown build: located by its signature, one match, site at file offset 0x077826)", the report warning with the SHA-256, "game renders 1440x1080"; `dgVoodoo.conf` `ScalingMode = stretched`, `Resolution = h:1920, v:1080`. The runtime `cmr4.exe` differs from the source past the headers only at `0x77829` (`80` → `40`), plus the appended close-hook section. Screenshots: the intro movie, then the attract demo in 3D filling the 16:9 frame (`logs/shot-60.png`) |
+
+The game folder's hashes were the same afterwards and no file in it was
+newer than the run; the run's session was empty afterwards. Not checked:
+the German 1.01 build itself, native Windows, driving a stage.
+
 ## 2026-11-13: wheel support (rea-launcher-sdk feat/dinput-wheel)
 
 Release package built by `packaging/build-windows.sh` into

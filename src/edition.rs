@@ -11,6 +11,7 @@
 
 use rea_launcher::identify::{self, Known, hex, hex32};
 use rea_launcher::patch::{self, At, PatchError, PatchSet, PatchSite, Toggle};
+use rea_launcher::pe::{Format, Pe};
 
 /// `cmr4.exe` 1.0.0.0, 3,756,032 bytes, as installed (the build the
 /// community 16:9 fix and this launcher were tested on).
@@ -90,6 +91,10 @@ pub enum Signature {
     Unique(usize),
     /// Not exactly one occurrence: the build runs unpatched.
     NotUnique { original: usize, patched: usize },
+    /// One occurrence, but not inside an executable section of a 32-bit
+    /// PE image (the site would be at this file offset): the build runs
+    /// unpatched.
+    NotCode(usize),
 }
 
 /// Where players report a build the launcher doesn't know.
@@ -127,6 +132,9 @@ impl Prepared {
             Signature::NotUnique { original, patched } => format!(
                 " (unknown build: its signature matched {original} time(s) unpatched and {patched} time(s) patched, not exactly once, so nothing was changed)"
             ),
+            Signature::NotCode(at) => format!(
+                " (unknown build: its signature matched once, at file offset 0x{at:06x}, but not in the code of a 32-bit Windows program, so nothing was changed)"
+            ),
         };
         format!(
             "cmr4.exe SHA-256 {}: {}; widescreen fix {fix}{how}",
@@ -162,9 +170,9 @@ pub fn unknown_short(fixable: bool) -> &'static str {
 /// The plain-language note for an unknown build, with the report link.
 pub fn unknown_message(sha256: &str, fixable: bool) -> String {
     let view = if fixable {
-        "The game runs, and the widescreen fix was applied where its code was found in this build (exactly one match, see launcher.log). If the 16:9 view looks wrong, choose a 4:3 resolution and tell us."
+        "The widescreen fix's code was found exactly once in it (see launcher.log), so 16:9 resolutions get the fix. If the 16:9 view looks wrong, choose a 4:3 resolution and tell us."
     } else {
-        "The game still runs, with its own view: the widescreen fix's code wasn't found exactly once in this build, so the launcher left it alone."
+        "The game still runs, with its own view: the widescreen fix's code wasn't found exactly once in this build's code, so the launcher left it alone."
     };
     format!(
         "This cmr4.exe is a version the launcher doesn't know yet. {view} Send us the code below and we'll add your build: {ISSUE_URL} (code: {sha256})."
@@ -172,36 +180,52 @@ pub fn unknown_message(sha256: &str, fixable: bool) -> String {
 }
 
 /// The fix applied to (or taken out of) a build the table doesn't know,
-/// by its [`SIGNATURE`]: only when the signature or its patched form
-/// occurs exactly once; anything else leaves the bytes alone.
+/// by its [`SIGNATURE`]: only when the signature and its patched form
+/// together occur exactly once (`patch::signature_toggle`), and that one
+/// match lies inside an executable section of a 32-bit PE image
+/// ([`in_code`]). Anything else leaves the bytes alone.
 fn by_signature(source: &[u8], widescreen: bool) -> (Vec<u8>, bool, Signature) {
+    let unchanged = |signature| (source.to_vec(), false, signature);
     let mut bytes = source.to_vec();
-    match patch::signature_toggle(&mut bytes, &SIGNATURE, &SIGNATURE_PATCHED, widescreen) {
-        Ok(toggle) => {
-            let probe = match toggle {
-                Toggle::Patched | Toggle::AlreadyPatched => &SIGNATURE_PATCHED,
-                Toggle::Restored | Toggle::AlreadyOriginal => &SIGNATURE,
-            };
-            let at = bytes
-                .windows(probe.len())
-                .position(|window| window == probe)
-                .expect("signature_toggle left exactly one occurrence");
-            (bytes, widescreen, Signature::Unique(at + SIGNATURE_SITE))
-        }
-        Err(error) => {
-            let (original, patched) = match error {
-                PatchError::Signature {
-                    original, patched, ..
-                } => (original, patched),
-                _ => (0, 0),
-            };
-            (
-                source.to_vec(),
-                false,
-                Signature::NotUnique { original, patched },
-            )
-        }
+    let toggle =
+        match patch::signature_toggle(&mut bytes, &SIGNATURE, &SIGNATURE_PATCHED, widescreen) {
+            Ok(toggle) => toggle,
+            Err(PatchError::Signature {
+                original, patched, ..
+            }) => return unchanged(Signature::NotUnique { original, patched }),
+            Err(_) => {
+                return unchanged(Signature::NotUnique {
+                    original: 0,
+                    patched: 0,
+                });
+            }
+        };
+    // The one occurrence before the toggle (the same place after it).
+    let probe = match toggle {
+        Toggle::Patched | Toggle::AlreadyOriginal => &SIGNATURE,
+        Toggle::Restored | Toggle::AlreadyPatched => &SIGNATURE_PATCHED,
+    };
+    let start = source
+        .windows(probe.len())
+        .position(|window| window == probe)
+        .expect("signature_toggle found exactly one occurrence");
+    let site = start + SIGNATURE_SITE;
+    if !in_code(source, start, SIGNATURE.len()) {
+        return unchanged(Signature::NotCode(site));
     }
+    (bytes, widescreen, Signature::Unique(site))
+}
+
+/// Whether `len` bytes from file offset `start` lie inside one executable
+/// section of a 32-bit PE image (`cmr4.exe` is one; a match in data, in
+/// the headers or in an image that isn't PE32 is not the camera code).
+fn in_code(bytes: &[u8], start: usize, len: usize) -> bool {
+    Pe::parse(bytes).is_ok_and(|pe| {
+        pe.format == Format::Pe32
+            && pe.section_at_offset(start).is_some_and(|section| {
+                section.is_executable() && section.raw_range().contains(&(start + len - 1))
+            })
+    })
 }
 
 /// The runtime's `cmr4.exe` from the game's `source` bytes: a known build
@@ -269,35 +293,63 @@ mod tests {
         patch::testing::assert_real_game("CMR4_GAME_DIR", &[&WIDESCREEN]);
     }
 
-    /// A stand-in for an unknown build (no game bytes): the site's whole
-    /// [`SIGNATURE`] at a different offset from the known builds, so only
-    /// the search can find it.
-    fn moved(signature: &[u8]) -> Vec<u8> {
-        let mut bytes = vec![0x90; 0x09_0000];
-        bytes[0x08_1230..0x08_1230 + signature.len()].copy_from_slice(signature);
+    /// Where [`moved`] puts its signatures: inside `.text`, at file
+    /// offset 0x08_1230 (not the known builds' 0x07_7820).
+    const MOVED: usize = 0x08_1230;
+    /// `.text` starts at file offset 0x200 in the synthetic image.
+    const TEXT: usize = 0x200;
+
+    /// A stand-in for an unknown build (no game bytes): a 32-bit PE image
+    /// whose `.text` holds each `(file offset, bytes)` and whose `.rdata`
+    /// follows it, so only the search can find the site.
+    fn image_with(format: Format, at: &[(usize, &[u8])]) -> Vec<u8> {
+        use rea_launcher::pe::synthetic::{self, CODE, DATA};
+        let text = vec![0x90; 0x08_2000];
+        let rdata = vec![0u8; 0x1000];
+        let mut bytes = synthetic::image(
+            format,
+            0x40_0000,
+            &[
+                (".text", 0x1000, &text, CODE),
+                (".rdata", 0x8_4000, &rdata, DATA),
+            ],
+        );
+        for &(offset, signature) in at {
+            bytes[offset..offset + signature.len()].copy_from_slice(signature);
+        }
         bytes
+    }
+
+    fn moved(signature: &[u8]) -> Vec<u8> {
+        image_with(Format::Pe32, &[(MOVED, signature)])
     }
 
     #[test]
     fn an_unknown_build_without_the_signature_runs_unchanged_with_its_digest() {
-        // The 6 site bytes alone (the old fixed offset) aren't enough.
-        let source = synthetic();
-        for want in [true, false] {
-            let prepared = prepare(&source, want);
-            assert_eq!(prepared.edition, None);
-            assert!(!prepared.widescreen);
-            assert!(!prepared.fixable());
-            assert_eq!(
-                prepared.signature,
-                Signature::NotUnique {
-                    original: 0,
-                    patched: 0
-                }
-            );
-            assert_eq!(prepared.bytes, source, "never patched by guesswork");
-            assert_eq!(prepared.sha256, hex(&identify::sha256(&source)));
-            assert!(prepared.describe().contains("unknown build"));
-            assert!(prepared.describe().contains("0 time(s) unpatched"));
+        // Zero matches. The 6 site bytes alone at the known builds' offset
+        // aren't enough, in a raw buffer or in a PE image.
+        let pe = image_with(Format::Pe32, &[(0x07_7826, &ORIGINAL)]);
+        for source in [synthetic(), pe] {
+            for want in [true, false] {
+                let prepared = prepare(&source, want);
+                assert_eq!(prepared.edition, None);
+                assert!(!prepared.widescreen);
+                assert!(!prepared.fixable());
+                assert_eq!(
+                    prepared.signature,
+                    Signature::NotUnique {
+                        original: 0,
+                        patched: 0
+                    }
+                );
+                assert_eq!(prepared.bytes, source, "never patched by guesswork");
+                assert_eq!(prepared.sha256, hex(&identify::sha256(&source)));
+                let line = prepared.describe();
+                assert!(line.contains(&prepared.sha256), "{line}");
+                assert!(line.contains("unknown build"), "{line}");
+                assert!(line.contains("0 time(s) unpatched"), "{line}");
+                assert!(line.contains("widescreen fix not applied"), "{line}");
+            }
         }
         let message = unknown_message("abc", false);
         assert!(message.contains(ISSUE_URL) && message.contains("abc"));
@@ -308,7 +360,7 @@ mod tests {
     #[test]
     fn an_unknown_build_gets_the_fix_where_its_signature_occurs_once() {
         let source = moved(&SIGNATURE);
-        let site = 0x08_1230 + SIGNATURE_SITE;
+        let site = MOVED + SIGNATURE_SITE;
         let prepared = prepare(&source, true);
         assert_eq!(prepared.edition, None);
         assert!(prepared.widescreen && prepared.fixable());
@@ -317,6 +369,10 @@ mod tests {
         want[site..site + PATCHED.len()].copy_from_slice(&PATCHED);
         assert_eq!(prepared.bytes, want, "only the site's one byte changes");
         let line = prepared.describe();
+        assert!(
+            line.contains(&prepared.sha256),
+            "the digest is logged: {line}"
+        );
         assert!(line.contains("widescreen fix applied"), "{line}");
         assert!(
             line.contains("one match, site at file offset 0x081236"),
@@ -329,22 +385,37 @@ mod tests {
             assert_eq!(plain.bytes, source);
             assert!(!plain.widescreen && plain.fixable());
             assert_eq!(plain.signature, Signature::Unique(site));
+            assert!(plain.describe().contains("widescreen fix not applied"));
         }
         // Already patched: kept as it is.
         assert_eq!(prepare(&prepared.bytes, true).bytes, prepared.bytes);
 
+        // Still an unknown build: the player is still asked to report it.
         let message = unknown_message("abc", true);
-        assert!(message.contains("widescreen fix was applied") && message.contains("abc"));
+        assert!(message.contains("found exactly once") && message.contains("abc"));
+        assert!(message.contains(ISSUE_URL));
         assert!(unknown_short(true).contains("widescreen fix was found"));
     }
 
     #[test]
     fn an_ambiguous_signature_leaves_an_unknown_build_alone() {
-        let mut source = moved(&SIGNATURE);
-        source[0x10..0x10 + SIGNATURE.len()].copy_from_slice(&SIGNATURE);
-        let mut mixed = moved(&SIGNATURE);
-        mixed[0x10..0x10 + SIGNATURE.len()].copy_from_slice(&SIGNATURE_PATCHED);
-        for (input, original, patched) in [(&source, 2, 0), (&mixed, 1, 1)] {
+        // Two matches: two originals, or an original and a patched one.
+        let twice = image_with(
+            Format::Pe32,
+            &[(TEXT + 0x10, &SIGNATURE), (MOVED, &SIGNATURE)],
+        );
+        let mixed = image_with(
+            Format::Pe32,
+            &[(TEXT + 0x10, &SIGNATURE_PATCHED), (MOVED, &SIGNATURE)],
+        );
+        let both_patched = image_with(
+            Format::Pe32,
+            &[
+                (TEXT + 0x10, &SIGNATURE_PATCHED),
+                (MOVED, &SIGNATURE_PATCHED),
+            ],
+        );
+        for (input, original, patched) in [(&twice, 2, 0), (&mixed, 1, 1), (&both_patched, 0, 2)] {
             for want in [true, false] {
                 let prepared = prepare(input, want);
                 assert_eq!(&prepared.bytes, input, "nothing changes");
@@ -353,7 +424,38 @@ mod tests {
                     prepared.signature,
                     Signature::NotUnique { original, patched }
                 );
-                assert!(prepared.describe().contains("not exactly once"));
+                let line = prepared.describe();
+                assert!(line.contains("not exactly once"), "{line}");
+                assert!(line.contains(&prepared.sha256), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_single_match_outside_the_code_leaves_an_unknown_build_alone() {
+        let rdata = TEXT + 0x08_2000; // `.rdata`'s file bytes
+        // Not a PE image at all.
+        let mut raw = vec![0x90; 0x09_0000];
+        raw[MOVED..MOVED + SIGNATURE.len()].copy_from_slice(&SIGNATURE);
+        let cases = [
+            // In data, not code.
+            image_with(Format::Pe32, &[(rdata + 0x40, &SIGNATURE)]),
+            // Straddling the end of `.text` into `.rdata`.
+            image_with(Format::Pe32, &[(rdata - 4, &SIGNATURE)]),
+            // In the headers (past the section table, before `.text`).
+            image_with(Format::Pe32, &[(0x1d0, &SIGNATURE)]),
+            // Not a 32-bit image.
+            image_with(Format::Pe32Plus, &[(MOVED, &SIGNATURE)]),
+            raw,
+        ];
+        for input in &cases {
+            for want in [true, false] {
+                let prepared = prepare(input, want);
+                assert_eq!(&prepared.bytes, input, "nothing changes");
+                assert!(!prepared.widescreen && !prepared.fixable());
+                assert!(matches!(prepared.signature, Signature::NotCode(_)));
+                let line = prepared.describe();
+                assert!(line.contains("not in the code"), "{line}");
             }
         }
     }
@@ -375,15 +477,20 @@ mod tests {
         );
     }
 
+    /// The game's own `cmr4.exe` from `CMR4_GAME_DIR`, read only.
+    fn real_build() -> Vec<u8> {
+        let dir = std::env::var_os("CMR4_GAME_DIR").expect("CMR4_GAME_DIR");
+        std::fs::read(std::path::Path::new(&dir).join("cmr4.exe")).unwrap()
+    }
+
     #[test]
     #[ignore = "needs CMR4_GAME_DIR"]
     fn the_signature_is_unique_in_the_real_build() {
         // CMR4_GAME_DIR=<game folder> cargo test -- --ignored: the
-        // signature occurs once, at the table's site, in 1.0.0.0 and its
-        // widescreen build, and the search alone produces exactly the
-        // known widescreen build. Nothing is written.
-        let dir = std::env::var_os("CMR4_GAME_DIR").expect("CMR4_GAME_DIR");
-        let bytes = std::fs::read(std::path::Path::new(&dir).join("cmr4.exe")).unwrap();
+        // signature occurs once, in `.text`, at the table's site, in
+        // 1.0.0.0 and its widescreen build, and the search alone produces
+        // exactly the known widescreen build. Nothing is written.
+        let bytes = real_build();
         let pristine = patch::unpatch(&bytes, &[&WIDESCREEN]).unwrap();
         assert_eq!(identify::sha256(&pristine), V1_0);
         let (fixed, on, signature) = by_signature(&pristine, true);
@@ -393,6 +500,35 @@ mod tests {
         let (plain, _, again) = by_signature(&fixed, false);
         assert_eq!(again, Signature::Unique(0x07_7826));
         assert_eq!(identify::sha256(&plain), V1_0);
+        let pe = Pe::parse(&pristine).unwrap();
+        assert_eq!(pe.section_at_offset(0x07_7820).unwrap().name, ".text");
+    }
+
+    #[test]
+    #[ignore = "needs CMR4_GAME_DIR"]
+    fn an_altered_real_build_takes_the_signature_path_to_the_same_bytes() {
+        // The real build with one byte past the site changed (its last
+        // byte, PE padding), so its SHA-256 is unknown: `prepare` falls to
+        // the signature path, which must patch exactly what the hash path
+        // patches on the unaltered build, both ways.
+        let pristine = patch::unpatch(&real_build(), &[&WIDESCREEN]).unwrap();
+        let last = pristine.len() - 1;
+        let mut altered = pristine.clone();
+        altered[last] ^= 0xff;
+        for want in [true, false] {
+            let known = prepare(&pristine, want);
+            let unknown = prepare(&altered, want);
+            assert_eq!(known.signature, Signature::NotSearched);
+            assert_eq!(unknown.edition, None);
+            assert_eq!(unknown.signature, Signature::Unique(0x07_7826));
+            assert_eq!(unknown.widescreen, want);
+            let mut expected = known.bytes.clone();
+            expected[last] ^= 0xff;
+            assert!(
+                unknown.bytes == expected,
+                "byte-identical but for the altered byte"
+            );
+        }
     }
 
     #[test]

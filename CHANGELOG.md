@@ -5,7 +5,7 @@
 
 ### Changed
 
-- A `cmr4.exe` the launcher doesn't know gets the widescreen fix when the fix's 12-byte instruction signature occurs exactly once in it; `launcher.log` names the file offset, and a missing or repeated signature still leaves the build unpatched. Known builds keep the SHA-256 table and offset as the fast path ([#5](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/5)).
+- A `cmr4.exe` the launcher doesn't know (such as the German retail DVD patched to 1.01) now gets the widescreen fix when the fix's 12-byte instruction signature occurs exactly once in it, inside the program's code; `launcher.log` names the SHA-256 and the file offset. A missing or repeated signature, or one outside the code, still leaves the build unpatched with its own view, and the player is still asked to report the version. Known builds keep the SHA-256 table and offset; on them the signature path gives byte-identical output ([#5](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/5)).
 
 ## [0.6.5] - 2026-12-14
 

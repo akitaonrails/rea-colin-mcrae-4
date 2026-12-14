@@ -40,13 +40,29 @@ help. Not proven against an unpatched retail exe (none at hand); the
 widescreen site (`04 00 00 80 3F E8`) occurs exactly once in it, at
 `0x77826`. Any other build gets the fix only where the 12-byte signature
 `83 EC 24 C7 44 24 04 00 00 80 3F E8` (`sub esp,24h; mov dword [esp+4],
-1.0f; call`, the camera setup function's start at `0x77820`) occurs
-exactly once; it occurs once in 1.0.0.0 and in its widescreen build
-(checked by the ignored real-game test), and the Czech DVD's recorded
-bytes at the same offset are identical. Without exactly one match the
-build is played unpatched, with the game's own view. Either way the player
-is asked to report its SHA-256 (issue form "Unknown edition"; issue #5,
-a German retail DVD 1.01 we have no copy of).
+1.0f; call`, the camera setup function's start at `0x77820`) and its
+patched form (`… 00 00 40 3F E8`) together occur exactly once, and that
+match lies inside an executable section of a 32-bit PE image (STANDARDS
+rule 7: identified by a byte signature that matches exactly once, the
+digest logged; the original bytes are the signature itself, so they are
+checked before the one byte is written). Without that the build is played
+unpatched, with the game's own view. Either way the player is asked to
+report its SHA-256 (issue form "Unknown edition"; issue #5, a German
+retail DVD 1.01 we have no copy of).
+
+Checked 2026-12-14 on every real build on the development machine (copies,
+the game folder only read): 1.0.0.0 (`7dca9f4c…1b41`) has the signature
+once, at `0x77820` in `.text`, and no patched form; its widescreen build
+(`60e0267b…c0b2`) has the patched form once at the same place and no
+original. The search alone turns one into the other byte for byte, and a
+copy of 1.0.0.0 with one padding byte changed (so its SHA-256 is unknown)
+gets exactly the bytes the SHA-256 path gives, both ways (ignored tests
+`the_signature_is_unique_in_the_real_build`,
+`an_altered_real_build_takes_the_signature_path_to_the_same_bytes`). The
+Czech DVD (issue #3) is in the SHA-256 table; its recorded bytes from
+`0x77822` match 10 of the signature's 12 bytes (the first two weren't
+recorded). The German 1.01 build of issue #5 was not available, so whether
+its camera code still has this signature is not known here.
 
 The patch table (from `patch::describe`):
 

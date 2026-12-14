@@ -30,9 +30,12 @@ tag in `sdk/VERSION`.
   `src/edition.rs`, a `rea_launcher::patch::PatchSet` applied from pristine
   bytes to builds identified by SHA-256, with its result hash. An unknown
   build gets the fix only where its 12-byte `SIGNATURE` (unique in every
-  known build) occurs exactly once, logged with the file offset
-  (`patch::signature_toggle`; owner decision, issue #5); otherwise it runs
-  unpatched. Either way the player is asked to report its SHA-256
+  known build) and its patched form together occur exactly once, inside an
+  executable section of a 32-bit PE image, logged with the SHA-256 and the
+  file offset (`patch::signature_toggle`, STANDARDS rule 7's "byte
+  signature that must match exactly once"; owner decision 2026-12-14,
+  issue #5); otherwise it runs unpatched, and nothing else is ever located
+  by pattern. Either way the player is asked to report its SHA-256
   (issue form "Unknown edition"). A new edition goes into the table only
   with its digest and the patched digest measured on it.
 - **The resolution decides widescreen** (owner decision, 2026-11-02): the
