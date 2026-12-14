@@ -5,8 +5,17 @@
 
 ### Changed
 
+- Updated `rea-launcher-sdk` to `v0.15.0`.
 - Updated bundled Wine/Proton DXVK (`x32/d3d11.dll` and `dxgi.dll`) from `v3.2` to `v3.2.1`, a bugfix release ([#7](https://github.com/akitaonrails/rea-colin-mcrae-4/issues/7)).
 - The weekly upstream watch matches any innoextract version (`innoextract-*-windows.zip`) instead of 1.9 only, so a new innoextract release is reported as an update rather than as a missing file.
+
+### Fixed
+
+- Windows 10/11: the private copy of the game's executable now lists
+  `rea_dinput.dll` the way Windows' loader expects (the address slots are
+  filled on disk, and an IAT directory is declared when the game has none),
+  the SDK fix for the same defect that crashed OutRun 2006 at start with the
+  wheel on; Wine was never affected (rea-launcher-sdk v0.14.2).
 
 ## [0.6.4] - 2026-12-06
 
