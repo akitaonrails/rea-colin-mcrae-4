@@ -3,6 +3,21 @@
 
 ## Unreleased
 
+### Changed
+
+- Updated `rea-launcher-sdk` to `v0.17.1`.
+
+### Fixed
+
+- Wheel layer (`rea_dinput.dll`): recognises Logitech's RS50 direct-drive
+  wheel base (`046d:c276`) and keeps `lY`/`lRz` for accelerator and brake when
+  rim dual-clutch paddles on `lRx`/`lRy` also rest at `+32767`
+  (`rea-launcher-sdk` `v0.15.3`).
+- Wheel layer (`rea_dinput.dll`): `SetCooperativeLevel` now returns `E_HANDLE`
+  for null or invalid exclusive/foreground window handles, and zero-duration
+  force-feedback effects are created on the physical wheel with `INFINITE`
+  duration (`rea-launcher-sdk` `v0.17.1`).
+
 ## [0.6.6] - 2026-12-14
 
 ### Changed
