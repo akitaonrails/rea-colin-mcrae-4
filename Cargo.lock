@@ -272,7 +272,7 @@ dependencies = [
 
 [[package]]
 name = "cmr4-launcher"
-version = "0.6.7"
+version = "0.6.8"
 dependencies = [
  "rea-launcher",
  "rea-launcher-build",

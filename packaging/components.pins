@@ -2,9 +2,9 @@
 #   name url sha256 [fallback-url ...]
 # Official archives only; a url of "-" pins the checksum of one file.
 
-# Xidi 5.0.0 (BSD-3-Clause): Win32/dinput8.dll and the Win32/Xidi.32.dll
+# Xidi 5.0.1 (BSD-3-Clause): Win32/dinput8.dll and the Win32/Xidi.32.dll
 # main binary it loads, LICENSE, README.md, ThirdParty/*.
-xidi https://github.com/samuelgr/Xidi/releases/download/v5.0.0/Xidi-v5.0.0.zip 41b6d23692d7e8043deef032ae5e619ee96aaef1586f58e4a541d4c15429b8cd
+xidi https://github.com/samuelgr/Xidi/releases/download/v5.0.1/Xidi-v5.0.1.zip c7122eab8ca35d32d571e5b9954a321c1f7dd80e4222bc2e22589d37a40c934b
 
 # Microsoft Visual C++ 2015–2022 Redistributable (x86): msvcp140.dll,
 # msvcp140_atomic_wait.dll, concrt140.dll and vcruntime140.dll for Xidi
